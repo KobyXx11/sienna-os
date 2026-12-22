@@ -1,0 +1,96 @@
+#!/bin/bash
+# Extra space. If Sienna got a second drive, people's own files live there:
+# everything in /home, with games and Windows programs. This runs before the
+# desktop. The first time it prepares the drive and moves the files over;
+# nothing is deleted until the copy has been compared with the original.
+set -u
+R=${SIENNA_ROOT:-}
+MARK=$R/etc/sienna/more-space        # there once the files live on the drive
+AT=$R/run/sienna/more
+H=$R/home
+LABEL=sienna-home
+mkdir -p "$R/run/sienna"
+# For the journal and for System Settings.
+note() { echo "$*"; echo "$*" > "$R/run/sienna/more-note"; }
+# On the screen, for as long as there's nothing else on it.
+show() { echo "$*"; [ -n "$R" ] || printf '\033c\n\n\n     %s\n\n     Sienna opens by itself when that is done.\n' "$*" > /dev/tty1 2>/dev/null; }
+
+# In a window it's a disk of the virtual machine; on the PC, `sienna-disk` made it.
+DEV=${SIENNA_MORE:-}
+if [ -z "$DEV" ] && [ -z "$R" ]; then
+  [ ! -b /dev/mapper/sienna-more ] || DEV=$(readlink -f /dev/mapper/sienna-more)
+  for b in /sys/block/vd*; do [ "$(cat "$b/serial" 2>/dev/null)" != sienna-more ] || DEV=/dev/${b##*/}; done
+fi
+
+if [ -z "$DEV" ]; then
+  [ -e "$MARK" ] || exit 0
+  # The files are on a drive that isn't there. Start with an empty home, so
+  # there is a desktop to say so on. Nothing on the drive is lost.
+  cat /run/sienna-pc/more-problem > "$R/run/sienna/files-missing" 2>/dev/null || echo "It isn't connected." > "$R/run/sienna/files-missing"
+  if [ ! -d "$H/sienna" ]; then
+    mkdir -p "$H/sienna"; cp -r "$R/etc/skel/." "$H/sienna/"; chmod 700 "$H/sienna"; [ -n "$R" ] || chown -R sienna:sienna "$H/sienna"
+  fi
+  exit 0
+fi
+
+KIND=$(blkid -p -s TYPE -o value "$DEV")
+if [ -z "$KIND" ]; then
+  # Never used. Look at the start itself too, not only for known kinds.
+  if [ "$(head -c 1048576 "$DEV" | tr -d '\0' | wc -c)" != 0 ]; then note "The extra drive has something unknown on it, so it's left alone."; exit 0; fi
+  show "Preparing Sienna's extra space. This happens once..."
+  mkfs.ext4 -q -F -L $LABEL -m 0 -E lazy_itable_init=1,lazy_journal_init=1 "$DEV" || { note "The extra drive couldn't be prepared."; exit 0; }
+elif [ "$KIND" != ext4 ] || [ "$(blkid -p -s LABEL -o value "$DEV")" != $LABEL ]; then
+  note "The extra drive isn't Sienna's, so it's left alone."; exit 0
+else
+  e2fsck -p "$DEV" >/dev/null; [ $? -lt 4 ] || note "The extra drive has errors that need a closer look (e2fsck $DEV)."
+fi
+mkdir -p "$AT" && mount -o noatime "$DEV" "$AT" || { note "The extra drive can't be opened."; exit 0; }
+
+# What a folder holds, to compare: every name with its kind, rights, owner and
+# size, and then what's in every file.
+names() { (cd "$1" && find . -xdev -mindepth 1 -path ./lost+found -prune -o \( -type f -printf '%P %y %m %U %G %s\n' -o -printf '%P %y %m %U %G %l\n' \) | LC_ALL=C sort | sha256sum); }
+insides() { (cd "$1" && find . -xdev -path ./lost+found -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum | sha256sum); }
+
+if [ ! -e "$AT/.sienna-files" ]; then
+  # First time, or the last try was interrupted: then it starts over.
+  stay() { note "$1"; umount "$AT"; exit 0; }
+  need=$(du -sxB1 "$H" | cut -f1); free=$(df -B1 --output=avail "$AT" | tail -1)
+  [ "$need" -lt $((free - 268435456)) ] || stay "Your files don't fit on the extra drive, so they stay where they are."
+  show "Moving your files to the new space. This happens once, and takes a minute or two..."
+  find "$AT" -mindepth 1 -maxdepth 1 ! -name lost+found -exec rm -rf {} +
+  cp -ax "$H/." "$AT/" && sync -f "$AT" || stay "Copying your files didn't work, so they stay where they are."
+  [ -z "$R" ] && echo 3 > /proc/sys/vm/drop_caches # So it compares what's really on the drive.
+  [ "$(names "$H")" = "$(names "$AT")" ] && [ "$(insides "$H")" = "$(insides "$AT")" ] || stay "The copy of your files wasn't the same as the original, so they stay where they are."
+  touch "$AT/.sienna-files"; sync -f "$AT"
+fi
+
+# From here on the drive has the files. The mark is written before the switch,
+# and what's in the way is only put aside.
+KNEW=1; [ -e "$MARK" ] || KNEW=
+if [ -z "$KNEW" ]; then
+  mkdir -p "${MARK%/*}"; echo "People's files are on the drive called $LABEL." > "$MARK"; sync
+fi
+if [ -n "$(ls -A "$H" 2>/dev/null)" ]; then
+  if [ -e "$AT/.sienna-moved" ] && [ -z "$KNEW" ]; then
+    # This drive was used with another copy of Sienna before. Keep both.
+    mv "$H" "$H.kept-$(date +%s)"
+  elif [ -e "$AT/.sienna-moved" ]; then
+    # The original went long ago, so this is from while the drive was missing.
+    # Whatever isn't in every new home gets handed over as a folder.
+    list() { (cd "$1" && find . -type f ! -path './.*' -printf '%P %s\n' | LC_ALL=C sort); }
+    if [ -d "$H/sienna" ] && [ -n "$(comm -23 <(list "$H/sienna") <(list "$R/etc/skel"))" ]; then
+      k="Saved while your files were away"; n=
+      while [ -e "$AT/sienna/$k$n" ]; do n=" $((${n:-1} + 1))"; done
+      cp -a "$H/sienna" "$AT/sienna/$k$n" && sync -f "$AT" || { note "Something you saved couldn't be moved to the extra drive. It's in $H.kept."; rm -rf "$H.kept"; cp -a "$H" "$H.kept"; }
+    fi
+    rm -rf "$H"
+  elif [ ! -e "$H.moved" ]; then
+    mv "$H" "$H.moved"; sync
+  fi
+fi
+mkdir -p "$H"
+umount "$AT" && mount -o noatime "$DEV" "$H" || { note "The extra drive can't be opened."; exit 0; }
+# The original goes last, with the copy compared and in use.
+if [ -d "$H.moved" ] && [ -e "$H/.sienna-files" ]; then touch "$H/.sienna-moved"; sync -f "$H"; rm -rf "$H.moved"; fi
+[ -e "$H/.sienna-moved" ] || touch "$H/.sienna-moved"
+exit 0

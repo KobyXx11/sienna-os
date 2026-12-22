@@ -1,0 +1,33 @@
+#!/bin/sh
+# If a new version of Sienna doesn't stay up, the one before it comes back by
+# itself. The desktop's service runs this before every start. An update leaves
+# a counter behind, which goes away once the desktop has been up for a while.
+# Deliberately a small script: it has to work when nothing else does.
+#   go-back         count this start, and go back if there were too many
+#   go-back --now   go back right away
+D=${SIENNA_UPDATE:-/var/lib/sienna/update}
+R=${SIENNA_ROOT:-}
+if [ "$1" != --now ] && [ ! -e "$D/old/placing" ]; then
+  [ -f "$D/trying" ] || exit 0
+  n=$(cat "$D/trying"); n=$((${n:-0} + 1)); echo $n > "$D/trying"
+  [ $n -gt 4 ] || exit 0
+fi
+rm -f "$D/trying"
+[ -d "$D/old/files" ] || exit 0
+v=$(cat "$D/old/version" 2>/dev/null)
+echo "Going back to Sienna $v"
+# Left over if the power went out in the middle of an update.
+[ ! -e "$D/old/placing" ] || find "$R/usr" "$R/etc" -xdev -name '*.sienna-new' -delete
+cd "$D/old/files" || exit 1
+find . -type f -o -type l | while IFS= read -r f; do
+  f=${f#.}
+  mkdir -p "$R${f%/*}" && cp -a ".$f" "$R$f.sienna-old" && mv -f "$R$f.sienna-old" "$R$f"
+done
+while IFS= read -r f; do
+  case $f in *..*) ;; /usr/*|/etc/*) rm -f "$R$f" ;; esac
+done < "$D/old/added"
+sync
+cd / && rm -rf "$D/old"
+[ "$1" = --now ] || echo "$v" > "$D/went-back"
+[ -n "$R" ] || { systemctl daemon-reload; systemctl --no-block restart sienna-helper; }
+exit 0

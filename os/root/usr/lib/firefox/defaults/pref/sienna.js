@@ -1,0 +1,13 @@
+pref("browser.aboutwelcome.enabled", false);
+pref("browser.tabs.inTitlebar", 1);
+pref("browser.shell.checkDefaultBrowser", false);
+pref("browser.newtabpage.activity-stream.showSponsored", false);
+pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
+pref("browser.startup.homepage_override.mstone", "ignore");
+pref("datareporting.policy.dataSubmissionEnabled", false);
+pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+pref("ui.useOverlayScrollbars", 1);
+pref("widget.gtk.overlay-scrollbars.enabled", true);
+pref("general.smoothScroll", true);
+pref("trailhead.firstrun.didSeeAboutWelcome", true);
+pref("termsofuse.bypassNotification", false);

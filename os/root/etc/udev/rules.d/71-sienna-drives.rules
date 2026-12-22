@@ -1,0 +1,10 @@
+# USB sticks and drives open by themselves and show up in Files.
+ACTION!="add", GOTO="sienna_drives_end"
+SUBSYSTEM!="block", GOTO="sienna_drives_end"
+ENV{ID_BUS}!="usb", GOTO="sienna_drives_end"
+ENV{ID_FS_USAGE}!="filesystem", GOTO="sienna_drives_end"
+ENV{SIENNA_NAME}="$env{ID_FS_LABEL}"
+ENV{SIENNA_NAME}=="", ENV{SIENNA_NAME}="USB drive"
+ENV{ID_FS_TYPE}=="vfat|exfat|ntfs|ntfs3", RUN+="/usr/bin/systemd-mount --no-block --collect --automount=no --options=uid=1000,gid=1000,umask=022 $devnode '/run/media/sienna/$env{SIENNA_NAME}'"
+ENV{ID_FS_TYPE}!="vfat|exfat|ntfs|ntfs3", RUN+="/usr/bin/systemd-mount --no-block --collect --automount=no $devnode '/run/media/sienna/$env{SIENNA_NAME}'"
+LABEL="sienna_drives_end"

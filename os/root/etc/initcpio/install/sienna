@@ -1,0 +1,19 @@
+#!/bin/bash
+# Adds the program that finds Sienna's disk when it runs directly on a PC.
+build() {
+    add_binary /usr/bin/sienna-disk
+    add_binary /usr/bin/dmsetup
+    add_module dm-mod
+    add_module ntfs3
+    local dm_rule
+    for dm_rule in 10-dm.rules 13-dm-disk.rules 95-dm-notify.rules; do
+        if [ -f "/usr/lib/udev/rules.d/$dm_rule" ]; then
+            add_file "/usr/lib/udev/rules.d/$dm_rule"
+        fi
+    done
+    # Hardware names, only used for display. Not worth the space here.
+    rm -f "$BUILDROOT/usr/lib/udev/hwdb.bin"
+    add_runscript
+}
+help() { echo "Finds and checks Sienna's disk on a real PC."; }
+# vim: set ft=sh:

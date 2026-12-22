@@ -1,0 +1,16 @@
+# Built programs, disks and logs
+target/
+*.exe
+*.vhd
+*.img
+*.update
+*.log
+* log.txt
+/Updates/
+# Secret keys never belong here. Updates are signed with one that stays on the
+# maintainer's own computer.
+*.key
+.sienna/
+# Things about one person's own computer
+CLAUDE.local.md
+.claude/

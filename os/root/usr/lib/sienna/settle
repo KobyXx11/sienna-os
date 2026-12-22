@@ -1,0 +1,23 @@
+#!/bin/sh
+# Switches on what Sienna needs. Runs after an update, and when the disk is
+# built. Safe to repeat.
+systemctl enable sienna-desktop sienna-helper sienna-more systemd-networkd systemd-resolved systemd-timesyncd iwd bluetooth rtkit-daemon sienna-tidy.timer >/dev/null 2>&1
+systemctl disable systemd-networkd-wait-online >/dev/null 2>&1
+usermod -aG gamemode sienna 2>/dev/null
+cp /etc/os-release.sienna /etc/os-release 2>/dev/null
+# Files for the home folder that this version is the first to have. Ones that
+# were there before may have been deleted on purpose, so they don't come back.
+NEW=/var/lib/sienna/update/old/added
+if [ -f $NEW ]; then
+  grep '^/etc/skel/' $NEW | while IFS= read -r f; do
+    t=/home/sienna/${f#/etc/skel/}
+    [ -e "$t" ] || { mkdir -p "${t%/*}"; cp "$f" "$t"; }
+  done
+fi
+# Each country has its own rules for Wi-Fi. Without one, the slowest apply.
+Z=$(readlink -f /etc/localtime); C=$(awk -v z="${Z#/usr/share/zoneinfo/}" '$3 == z {print $1; exit}' /usr/share/zoneinfo/zone.tab 2>/dev/null)
+[ -z "$C" ] || grep -q '^Country=' /etc/iwd/main.conf || sed -i "s/^\[General\]/&\nCountry=$C/" /etc/iwd/main.conf
+cp -r /etc/skel/.config/gtk-3.0 /etc/skel/.config/gtk-4.0 /home/sienna/.config/ 2>/dev/null
+chown -R --from=0 sienna:sienna /home/sienna 2>/dev/null
+[ ! -d /run/systemd/system ] || systemctl daemon-reload
+exit 0

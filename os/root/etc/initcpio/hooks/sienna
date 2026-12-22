@@ -1,0 +1,14 @@
+#!/usr/bin/ash
+# If Sienna's disk can't be found or doesn't check out, say why and restart.
+# Windows is always the PC's normal start-up choice, so that's where it goes.
+run_hook() {
+    local why
+    modprobe -a -q dm-mod ntfs3
+    why=$(/usr/bin/sienna-disk 2>&1) && return 0
+    printf '\033c\n\n\n     Sienna could not start.\n\n     %s\n\n     Nothing on this PC was changed.\n     Going back to Windows in 20 seconds...\n' "$why" > /dev/console
+    sleep 20
+    # A virtual machine would only try the same again.
+    grep -qs QEMU /sys/class/dmi/id/sys_vendor && [ ! -e /sys/firmware/efi/efivars/SiennaTest-* ] && poweroff -f
+    reboot -f
+    sleep 60
+}

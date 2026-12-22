@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Claude
+Comment=Ask Claude to build, fix or explain things on this computer
+Keywords=ai;assistant;code;help;repair;
+Exec=sienna-apps terminal --as claude Claude -e /usr/lib/sienna/claude
+Icon=sienna-claude
+StartupWMClass=claude
+Categories=Utility;Development;

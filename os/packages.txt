@@ -1,0 +1,90 @@
+# What goes into the Sienna disk image, one Arch package per line.
+# -- the core system
+base
+linux
+mkinitcpio
+sudo
+polkit
+# -- graphics, input, sound
+mesa
+libinput
+seatd
+libxkbcommon
+libdisplay-info
+pipewire
+pipewire-pulse
+pipewire-alsa
+pipewire-jack
+wireplumber
+rtkit
+# -- running other people's apps
+xorg-xwayland
+xwayland-satellite
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+gsettings-desktop-schemas
+adwaita-icon-theme
+gnome-themes-extra
+wine
+wine-mono
+wine-gecko
+winetricks
+# -- fonts
+inter-font
+ttf-jetbrains-mono
+ttf-liberation
+noto-fonts
+noto-fonts-emoji
+wqy-microhei
+# -- the built-in browser and video decoding
+servo
+ffmpeg
+alsa-lib
+# -- what Microsoft Edge needs
+nss
+libcups
+libxss
+libxtst
+
+# -- terminal comforts, written in Rust
+bash-completion
+less
+msedit
+bottom
+macchina
+bat
+eza
+
+# -- running on a real PC: start-up, graphics, Wi-Fi, Bluetooth
+amd-ucode
+device-mapper
+efibootmgr
+linux-firmware-amdgpu
+linux-firmware-realtek
+wireless-regdb
+iwd
+bluez
+vulkan-radeon
+vulkan-swrast
+zram-generator
+dosfstools
+
+# -- games and Windows installers
+umu-launcher
+gamemode
+lib32-gamemode
+mangohud
+gamescope
+lib32-mesa
+lib32-vulkan-radeon
+lib32-vulkan-swrast
+lib32-pipewire
+lib32-alsa-plugins
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+gst-libav
+vkd3d
+unzip
+7zip
+cabextract

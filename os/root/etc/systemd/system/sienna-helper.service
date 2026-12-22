@@ -1,0 +1,9 @@
+[Unit]
+Description=Sienna system helper (installs apps, changes system settings)
+
+[Service]
+ExecStart=/usr/bin/sienna-helper
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

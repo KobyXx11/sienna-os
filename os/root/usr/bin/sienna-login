@@ -1,0 +1,8 @@
+#!/bin/sh
+# Starts the desktop for the logged-in user.
+. /etc/profile
+export XDG_CURRENT_DESKTOP=Sienna XDG_SESSION_TYPE=wayland DISPLAY=:0
+export GTK_USE_PORTAL=0 QT_QPA_PLATFORMTHEME=gtk3 GTK_A11Y=none
+# Logging in hands out one special right (setting wake-up alarms). Sandboxes
+# that many apps use to open pictures refuse to work with it, so give it up.
+exec setpriv --ambient-caps=-all --inh-caps=-all sienna-shell

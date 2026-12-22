@@ -1,0 +1,12 @@
+[package]
+name = "sienna-helper"
+description = "Small root service that installs apps and changes system settings"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+libc.workspace = true
+sienna-boot = { path = "../boot" }
+sienna-update = { path = "../update" }

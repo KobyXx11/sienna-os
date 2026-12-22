@@ -1,0 +1,30 @@
+[Unit]
+Description=Sienna desktop
+After=systemd-user-sessions.service systemd-logind.service dbus.service getty@tty1.service
+Wants=dbus.socket systemd-logind.service
+Conflicts=getty@tty1.service
+ConditionPathExists=/dev/tty0
+StartLimitIntervalSec=0
+
+[Service]
+User=sienna
+PAMName=sienna
+WorkingDirectory=~
+Environment=XDG_SESSION_TYPE=wayland XDG_SESSION_CLASS=user XDG_SEAT=seat0 XDG_VTNR=1 XDG_CURRENT_DESKTOP=Sienna XDG_SESSION_DESKTOP=sienna
+ExecStartPre=+-/usr/lib/sienna/go-back
+ExecStartPre=+/usr/bin/chvt 1
+ExecStart=/usr/bin/sienna-login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=graphical.target

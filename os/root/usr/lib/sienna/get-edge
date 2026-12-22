@@ -1,0 +1,44 @@
+#!/bin/bash
+# Installs Microsoft Edge or brings it up to date. Microsoft offers it for other
+# kinds of Linux only, so this repacks their file for Sienna. Runs as root.
+#   get-edge             download the newest from Microsoft, if it's newer
+#   get-edge FILE.deb    use a file that's already here
+set -euo pipefail
+export LC_ALL=C PATH=/usr/bin
+REPO=https://packages.microsoft.com/repos/edge
+NAME=microsoft-edge-stable
+T=$(mktemp -d /var/tmp/edge.XXXXXX); trap 'rm -rf "$T"' EXIT
+if [ $# = 1 ]; then
+  DEB=$1
+else
+  echo "Checking for the newest Microsoft Edge..."
+  curl -fsSL --retry 3 "$REPO/dists/stable/main/binary-amd64/Packages.gz" | gzip -dc > "$T/list"
+  read -r VER FILE SUM < <(awk -v n="$NAME" '
+    /^Package: /{p=$2} /^Version: /{v=$2} /^Filename: /{f=$2} /^SHA256: /{s=$2}
+    /^$/{if(p==n) print v, f, s; p=v=f=s=""} END{if(p==n) print v, f, s}' "$T/list" | sort -V | tail -1)
+  [ -n "$SUM" ] || { echo "error: Microsoft's list has no Edge in it" >&2; exit 1; }
+  if [ "$(pacman -Q $NAME 2>/dev/null | cut -d' ' -f2)" = "$VER" ]; then echo "Microsoft Edge is up to date."; exit 0; fi
+  echo "Downloading Microsoft Edge $VER..."
+  curl -fsSL --retry 3 -o "$T/edge.deb" "$REPO/$FILE"
+  echo "$SUM  $T/edge.deb" | sha256sum -c --quiet || { echo "error: the download was damaged" >&2; exit 1; }
+  DEB=$T/edge.deb
+fi
+echo "Installing Microsoft Edge..."
+mkdir "$T/parts" "$T/pkg"
+bsdtar -xf "$DEB" -C "$T/parts"
+VER=$(bsdtar -xOf "$T"/parts/control.tar.* ./control | sed -n 's/^Version: //p')
+bsdtar -xpf "$T"/parts/data.tar.* -C "$T/pkg" ./opt ./usr
+cd "$T/pkg"
+rm -rf usr/share/doc usr/share/man usr/share/lintian usr/share/menu
+for s in 16 24 32 48 64 128 256; do
+  i=opt/microsoft/msedge/product_logo_$s.png
+  [ -f $i ] && install -Dm644 $i usr/share/icons/hicolor/${s}x$s/apps/microsoft-edge.png
+done
+{
+  echo "pkgname = $NAME"; echo "pkgver = $VER"; echo "pkgdesc = Microsoft Edge web browser"; echo "url = https://www.microsoft.com/edge"
+  echo "builddate = $(date +%s)"; echo "packager = Sienna, from Microsoft's own package"; echo "size = $(du -sb . | cut -f1)"; echo "arch = x86_64"; echo "license = custom"
+  for d in gtk3 nss alsa-lib libcups libxss libxtst; do echo "depend = $d"; done
+} > .PKGINFO
+bsdtar --uid 0 --gid 0 -cf - .PKGINFO opt usr | zstd -q -3 -T0 > "$T/$NAME-$VER-x86_64.pkg.tar.zst"
+rm -rf "$T/pkg" "$T/parts" "$T/edge.deb"
+pacman ${PACMAN_ARGS:-} -U --noconfirm --noprogressbar --color never "$T/$NAME-$VER-x86_64.pkg.tar.zst"

@@ -1,0 +1,38 @@
+[package]
+name = "sienna-shell"
+description = "Sienna's desktop: compositor, window manager, dock, menu bar"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# Draws with the graphics card instead of the processor, for real PCs.
+gpu = ["smithay/backend_gbm", "smithay/backend_egl", "smithay/renderer_gl", "smithay/use_system_lib"]
+
+[[bin]]
+name = "sienna-shell"
+path = "src/main.rs"
+
+[[bin]]
+name = "sienna-shell-gpu"
+path = "src/main.rs"
+required-features = ["gpu"]
+
+[dependencies]
+sienna-kit = { workspace = true, features = ["svg"] }
+serde.workspace = true
+serde_json.workspace = true
+rustix.workspace = true
+libc.workspace = true
+chrono.workspace = true
+tiny-skia.workspace = true
+image.workspace = true
+wayland-server.workspace = true
+wayland-backend.workspace = true
+wayland-scanner.workspace = true
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api"] }
+
+[dependencies.smithay]
+version = "0.7.1"
+default-features = false
+features = ["backend_drm", "backend_libinput", "backend_session_libseat", "backend_udev", "desktop", "wayland_frontend"]

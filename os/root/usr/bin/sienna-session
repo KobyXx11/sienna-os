@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs once the desktop is up: support for X11 apps, and telling background
+# services which screen to use.
+export WAYLAND_DISPLAY="$1"
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_SESSION_ID 2>/dev/null
+while :; do
+  xwayland-satellite :0 >/dev/null 2>&1
+  [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] || exit 0
+  sleep 1
+done

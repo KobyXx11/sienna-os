@@ -1,0 +1,12 @@
+#!/bin/bash
+# Opens Claude next to Sienna's own source code, so it can help if something
+# breaks. Used by the Claude icon.
+export PATH="$HOME/.local/bin:$PATH"
+cd "$HOME/Sienna" 2>/dev/null || cd || exit 1
+if ! command -v claude >/dev/null; then
+  echo "Claude isn't on this Sienna yet. It comes from claude.ai and is about 250 MB."
+  read -rp "Get it now? [Y/n] " a
+  case $a in [nN]*) exit 0;; esac
+  curl -fsSL https://claude.ai/install.sh | bash || { read -rp "That didn't work. Press Enter to close. "; exit 1; }
+fi
+exec claude "$@"

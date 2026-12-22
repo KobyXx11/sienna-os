@@ -1,0 +1,2 @@
+SUBSYSTEM=="virtio-ports", ATTR{name}=="org.sienna.host", GROUP="video", MODE="0660"
+SUBSYSTEM=="virtio-ports", ATTR{name}=="org.sienna.files", GROUP="video", MODE="0660"

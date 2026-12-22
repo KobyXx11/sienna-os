@@ -1,0 +1,24 @@
+[Default Applications]
+text/plain=sienna-open.desktop
+image/png=sienna-open.desktop
+image/jpeg=sienna-open.desktop
+image/gif=sienna-open.desktop
+image/webp=sienna-open.desktop
+image/bmp=sienna-open.desktop
+audio/mpeg=sienna-open.desktop
+audio/flac=sienna-open.desktop
+audio/ogg=sienna-open.desktop
+audio/x-wav=sienna-open.desktop
+video/mp4=sienna-open.desktop
+video/x-matroska=sienna-open.desktop
+video/webm=sienna-open.desktop
+inode/directory=sienna-open.desktop
+application/x-ms-dos-executable=sienna-open.desktop
+application/x-msdownload=sienna-open.desktop
+application/vnd.microsoft.portable-executable=sienna-open.desktop
+application/x-msi=sienna-open.desktop
+application/zip=sienna-open.desktop
+application/pdf=sienna-open.desktop
+text/html=sienna-open.desktop
+x-scheme-handler/http=sienna-open.desktop
+x-scheme-handler/https=sienna-open.desktop

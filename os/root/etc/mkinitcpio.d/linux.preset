@@ -1,0 +1,5 @@
+# Builds one bootable file with the kernel, start-up files and the logo.
+ALL_kver="/boot/vmlinuz-linux"
+PRESETS=('default')
+default_uki="/efi/EFI/BOOT/BOOTX64.EFI"
+default_options="--splash /usr/share/sienna/splash.bmp"

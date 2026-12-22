@@ -1,0 +1,6 @@
+# Scripts for Linux break with Windows' line endings, and the other way round.
+* text=auto eol=lf
+*.bat text eol=crlf
+os/root/**/*.bat text eol=lf
+*.png binary
+*.jpg binary

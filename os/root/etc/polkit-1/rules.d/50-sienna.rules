@@ -1,0 +1,4 @@
+// People in the "wheel" group can shut down, restart and set the clock.
+polkit.addRule(function(action, subject) {
+  if (subject.isInGroup("wheel") && (action.id.indexOf("org.freedesktop.login1.") == 0 || action.id.indexOf("org.freedesktop.timedate1.") == 0)) return polkit.Result.YES;
+});

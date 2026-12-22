@@ -1,0 +1,13 @@
+[package]
+name = "sienna-bridge"
+description = "Carries the VM's picture, sound and input between WSL and the Windows viewer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sienna-boot = { path = "../boot" }
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api", "p2p"] }
+lz4_flex = { version = "0.11", default-features = false, features = ["std"] }
+libc.workspace = true
+serde_json.workspace = true

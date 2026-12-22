@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Open with Sienna
+Exec=sienna-apps open %U
+NoDisplay=true
+MimeType=text/plain;image/png;image/jpeg;image/gif;image/webp;image/bmp;audio/mpeg;audio/flac;audio/ogg;audio/x-wav;video/mp4;video/x-matroska;video/webm;inode/directory;application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/zip;

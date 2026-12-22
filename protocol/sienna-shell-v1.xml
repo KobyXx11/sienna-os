@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="sienna_shell_v1">
+  <copyright>SPDX-License-Identifier: MIT</copyright>
+  <interface name="sienna_shell_v1" version="1">
+    <description summary="desktop integration for Sienna's own apps"/>
+    <request name="destroy" type="destructor"/>
+    <request name="get_window">
+      <arg name="id" type="new_id" interface="sienna_window_v1"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+    <request name="notify">
+      <arg name="title" type="string"/>
+      <arg name="body" type="string"/>
+      <arg name="icon" type="string"/>
+    </request>
+  </interface>
+  <interface name="sienna_window_v1" version="1">
+    <request name="destroy" type="destructor"/>
+    <request name="set_lights">
+      <description summary="where to draw the close, minimise and zoom buttons"/>
+      <arg name="x" type="int"/>
+      <arg name="y" type="int"/>
+    </request>
+    <request name="set_frost">
+      <description summary="area that shows the blurred desktop through the window"/>
+      <arg name="x" type="int"/>
+      <arg name="y" type="int"/>
+      <arg name="width" type="int"/>
+      <arg name="height" type="int"/>
+    </request>
+    <request name="menu_data">
+      <description summary="adds a piece of menu JSON, up to 3000 bytes at a time"/>
+      <arg name="chunk" type="string"/>
+    </request>
+    <request name="set_menubar">
+      <description summary="uses the collected JSON as this window's menu bar"/>
+    </request>
+    <request name="popup_menu">
+      <description summary="shows the collected JSON as a pop-up menu at a point in the window"/>
+      <arg name="x" type="int"/>
+      <arg name="y" type="int"/>
+      <arg name="min_width" type="int"/>
+    </request>
+    <event name="menu_action">
+      <arg name="id" type="string"/>
+    </event>
+    <event name="menu_closed"/>
+  </interface>
+</protocol>

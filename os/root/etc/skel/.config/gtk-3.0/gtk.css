@@ -1,0 +1,9 @@
+/* Round red, yellow and green window buttons, like the rest of Sienna. */
+windowcontrols button, headerbar button.titlebutton, .titlebar button.titlebutton, button.titlebutton {
+  min-width: 12px; min-height: 12px; padding: 0; margin: 0 4px; border-radius: 99px; border: none; box-shadow: none; background-image: none; color: transparent; -gtk-icon-shadow: none;
+}
+windowcontrols button image, button.titlebutton image { color: transparent; background: none; }
+windowcontrols button.close, button.titlebutton.close { background-color: #ff5f57; }
+windowcontrols button.minimize, button.titlebutton.minimize { background-color: #febc2e; }
+windowcontrols button.maximize, button.titlebutton.maximize { background-color: #28c840; }
+windowcontrols button:backdrop, button.titlebutton:backdrop { background-color: alpha(currentColor, 0.0); background-color: #b8b8bd; }

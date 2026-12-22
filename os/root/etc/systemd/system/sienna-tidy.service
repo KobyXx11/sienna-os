@@ -1,0 +1,8 @@
+[Unit]
+Description=Gives unused memory back to Windows
+ConditionVirtualization=vm
+ConditionPathExists=!/run/sienna-pc
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/sienna/tidy

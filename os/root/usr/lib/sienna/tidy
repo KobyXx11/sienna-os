@@ -1,0 +1,6 @@
+#!/bin/sh
+# In a window on Windows, memory is shared. Linux likes to fill all of it with
+# copies of files it has read; when that's more than a gigabyte or so, let go of
+# it, so Windows gets it back. Programs aren't affected.
+set -- $(awk '/^Cached:/{c=$2} /^Shmem:/{s=$2} END{print int((c - s) / 1024)}' /proc/meminfo)
+if [ "$1" -gt 1300 ]; then echo 1 > /proc/sys/vm/drop_caches; fi

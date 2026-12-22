@@ -1,0 +1,31 @@
+Welcome to Sienna
+=================
+
+Getting around
+  Dock             click an icon at the bottom to open an app
+  Launchpad        the Windows key, or F4, shows every app
+  Search           Ctrl+Space finds apps, files and settings, and does sums
+  Mission Control  F3 shows every open window
+  Windows          drag one to the left, right or top edge to snap it
+
+Files
+  Drag them between folders, to the desktop, onto the Bin, or onto an app in
+  the Dock to open them with it. Hold Ctrl to copy instead of move. Waiting
+  over a folder opens it. Escape puts everything back.
+
+Apps
+  Getting them     the App Store has Discord, Blender, LibreOffice and many more
+  Windows apps     download an .exe or .msi and double-click it in Files.
+                   Many work. Games with anti-cheat usually don't.
+  Deleting them    right-click one in Launchpad or the Dock, drag it to the Bin,
+                   or look under Installed in the App Store
+  Closing them     Ctrl+Shift+Esc shows everything that's running, also what
+                   goes on in the background
+
+Settings
+  Click the logo in the top-left corner, then System Settings. Dark mode,
+  wallpaper, dock size, keyboard layout and screen size are all there, and so
+  is Software Update, where new versions of Sienna show up.
+
+In its window on Windows, Sienna runs in a virtual machine, so nothing you do
+here can affect Windows on your PC.

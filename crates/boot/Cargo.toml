@@ -1,0 +1,15 @@
+[package]
+name = "sienna-boot"
+description = "Finds and checks Sienna's disk, on Windows and while a PC starts"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+# Used by the Linux start-up files and by the Windows launcher, so it has no
+# dependencies beyond the C library on Linux.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[[bin]]
+name = "sienna-disk"
+path = "src/main.rs"

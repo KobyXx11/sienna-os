@@ -1,0 +1,13 @@
+[Unit]
+Description=Sienna's extra space for people's files
+After=local-fs.target
+Before=sienna-desktop.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/sienna/more-space
+TimeoutStartSec=45min
+
+[Install]
+WantedBy=multi-user.target

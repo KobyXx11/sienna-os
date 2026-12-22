@@ -1,0 +1,25 @@
+[package]
+name = "sienna-kit"
+description = "Sienna's drawing, text and widget toolkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+client = ["dep:smithay-client-toolkit", "dep:wayland-client", "dep:wayland-backend", "dep:wayland-scanner"]
+svg = ["dep:resvg"]
+
+[dependencies]
+tiny-skia.workspace = true
+cosmic-text.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+image.workspace = true
+rustix.workspace = true
+libc.workspace = true
+smithay-client-toolkit = { version = "0.21", optional = true }
+wayland-client = { workspace = true, optional = true }
+wayland-backend = { workspace = true, optional = true }
+wayland-scanner = { workspace = true, optional = true }
+resvg = { version = "0.45", default-features = false, features = ["text", "raster-images"], optional = true }
