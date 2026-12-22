@@ -116,7 +116,7 @@ impl Sienna {
         let (edit, held, spent) = (&mut p.edit, &mut p.held, &mut p.spent);
         p.panel.paint(th, scale, time, |ui| {
             let b = ui.bounds();
-            ui.cv.rect(b, if th.dark { Color::black(0.42) } else { Color::black(0.24) });
+            ui.cv.rect(b, if th.dark { Color::black(0.42) } else { Color::black(0.36) });
             // Search field, white on dark glass in both modes.
             let f = Rect::new(b.cx() - 130.0, 46.0, 260.0, 32.0);
             ui.cv.fill(f, 9.0, Color::white(0.18));

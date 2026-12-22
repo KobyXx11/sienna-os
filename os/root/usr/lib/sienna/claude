@@ -2,7 +2,43 @@
 # Opens Claude next to Sienna's own source code, so it can help if something
 # breaks. Used by the Claude icon.
 export PATH="$HOME/.local/bin:$PATH"
-cd "$HOME/Sienna" 2>/dev/null || cd || exit 1
+D=$HOME/Sienna
+
+# The source comes along with each version of Sienna, so that nobody builds an
+# old one by mistake. The copy in the home folder follows. If somebody worked
+# on it, that one is kept next to the new one.
+follow() {
+  local new=/usr/share/sienna/source.tar.zst t=$HOME/.cache/sienna/source v old n
+  v=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' /usr/share/sienna/version.json)
+  [ -f $new ] && [ -n "$v" ] && [ "$(cat "$D/.version" 2>/dev/null)" != "$v" ] || return 0
+  rm -rf "$t"; mkdir -p "$t" && tar -C "$t" --zstd -xf $new || return 0
+  (cd "$t" && find . -type f -print0 | sort -z | xargs -0 sha256sum > ../source.sums && mv ../source.sums .sums && echo "$v" > .version) || return 0
+  if [ -d "$D" ]; then
+    [ ! -f "$D/CLAUDE.local.md" ] || cp "$D/CLAUDE.local.md" "$t/"
+    if untouched; then
+      # What was built already saves time with the next one.
+      [ ! -d "$D/target" ] || mv "$D/target" "$t/"
+      rm -rf "$D"
+    else
+      old="$HOME/Sienna from before $v"; n=
+      while [ -e "$old$n" ]; do n=" $((${n:-1} + 1))"; done
+      mv "$D" "$old$n" || return 0
+      echo "This is the source code of Sienna $v. The older copy is in \"${old##*/}$n\"."
+    fi
+  fi
+  mv "$t" "$D"
+}
+# Every file as it came, and none added.
+untouched() {
+  [ -f "$D/.sums" ] && [ ! -e "$D/.git" ] && (cd "$D" && sha256sum -c --quiet .sums) >/dev/null 2>&1 &&
+    [ "$(cd "$D" && find . -path ./target -prune -o -type f ! -name .sums ! -name .version ! -name CLAUDE.local.md -print | wc -l)" = "$(wc -l < "$D/.sums")" ]
+}
+follow
+if [ -d "$D" ] && [ ! -f "$D/CLAUDE.local.md" ]; then
+  printf '# This copy\n\nThe person using this Sienna may not be a programmer: explain things in plain,\nshort language, and say what to click or type.\n' > "$D/CLAUDE.local.md"
+fi
+
+cd "$D" 2>/dev/null || cd || exit 1
 if ! command -v claude >/dev/null; then
   echo "Claude isn't on this Sienna yet. It comes from claude.ai and is about 250 MB."
   read -rp "Get it now? [Y/n] " a

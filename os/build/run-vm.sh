@@ -93,6 +93,8 @@ A+=(-device virtio-net-pci,netdev=net,romfile= -qmp unix:$RUN/qmp.sock,server=on
 [ $SHOW = 1 ] || exec qemu-system-x86_64 "${A[@]}" 2> >(tee $RUN/qemu.log >&2)
 qemu-system-x86_64 "${A[@]}" </dev/null >/dev/null 2> >(tee $RUN/qemu.log >&2) &
 VM=$!
+# If memory runs out in here, anything else has to go before Sienna does.
+echo -900 > /proc/$VM/oom_score_adj 2>/dev/null
 SIENNA_VM=$VM /opt/sienna/sienna-bridge 9>&-
 wait $VM
 sync; for d in "$IMG" $MORE; do [ ! -b "$d" ] || blockdev --flushbufs "$d"; done

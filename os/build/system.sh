@@ -22,5 +22,8 @@ overlay() {
   # What "Delete App" has to leave alone.
   grep -v '^#' "$OS/packages.txt" | tr -d '\r' | grep . | sort -u > "$1/usr/share/sienna/keep.txt"
   sed "s/VERSION_HERE/$VERSION/" "$OS/root/etc/os-release.sienna" > "$1/etc/os-release.sienna"
+  # Sienna's own source, for Claude in Sienna: see usr/lib/sienna/claude.
+  (cd "$OS/.." && tar --zstd --owner=0 --group=0 --mode='u+rw,go+r,go-w,a-x,a+X' --sort=name --exclude=target --exclude=.git --exclude='*.exe' --exclude='*.local.md' --exclude='.claude' \
+    -cf "$1/usr/share/sienna/source.tar.zst" .gitattributes .gitignore Cargo.toml Cargo.lock *.md LICENSE *.bat crates docs launcher os protocol)
   printf '{"version": "%s", "date": "%s"}\n' "$VERSION" "$(date +%F)" > "$1/usr/share/sienna/version.json"
 }

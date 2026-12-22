@@ -108,6 +108,10 @@ can do now, not what changed in the code. Once the project is public, put the
 same `sienna.update` file with a GitHub release and write `OWNER/NAME` in
 `/usr/share/sienna/updates-from`; then it's found there as well.
 
+Every version brings its own source along (`/usr/share/sienna/source.tar.zst`).
+The Claude icon in Sienna puts that in `~/Sienna`, and keeps a copy somebody
+worked on next to it.
+
 An update replaces the files in `os/root` and Sienna's programs, installs missing
 packages from `packages.txt`, runs `/usr/lib/sienna/settle`, and builds the
 start-up file again if something in that changed. What was there before goes to
