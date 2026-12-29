@@ -79,6 +79,10 @@ only installs updates signed with the key that belongs to
 `crates/update/public-key.txt`. If you make your own version, make your own key:
 `sienna-update key FILE` creates one and prints the public half.
 
+## Who makes it
+
+Sienna OS is made by [KobyXx11](https://github.com/KobyXx11).
+
 ## Licence
 
 [MIT](LICENSE). Programs and packages that Sienna uses or installs have their
